@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DCK$ / Digital Currency Kidz — Intro</title>
+<style>
+  :root{--pink:#ff2fc9;--green:#00ffa0;--bg:#0a0b10}
+  html,body{margin:0;height:100%;background:var(--bg);color:#eaeaea;font:14px/1.4 system-ui,Inter,Segoe UI}
+  .stage{position:relative;display:grid;place-items:center;min-height:100vh;overflow:hidden}
+  canvas{width:100%;height:auto;max-height:100vh;display:block;background:#000}
+  .hud{position:fixed;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:9}
+  .btn{background:#121218;border:1px solid #2a2a2f;color:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
+  .btn.on{outline:2px solid var(--pink)}
+  .lt{position:absolute;left:24px;bottom:24px;z-index:8;display:none}
+  .lt.show{display:block}
+  .glow{filter: drop-shadow(0 0 16px rgba(255,47,201,.55)) drop-shadow(0 0 22px rgba(0,255,160,.45));}
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="intro" width="1280" height="720"></canvas>
+  <img id="lowerthird" class="lt glow" alt="">
+  <div class="hud">
+    <button id="play"  class="btn">Play</button>
+    <button id="pause" class="btn">Pause</button>
+    <button id="mute"  class="btn">Mute</button>
+    <button id="swap"  class="btn">9:16</button>
+    <button id="pink"  class="btn on">Pink lead</button>
+    <button id="green" class="btn">Green lead</button>
+    <button id="titles" class="btn">Supers</button>
+  </div>
+</div>
+<iframe id="yt" width="0" height="0" style="border:0" allow="autoplay"></iframe>
+<script>
+const ASSETS = {
+  bg169: 'dcks_bg_16x9.png',
+  bg916: 'dcks_bg_9x16.png',
+  logoBurst: 'logo_burst_8f_8x1.png',
+  lowerThirds: {
+    GOLDIE: 'lowerthird_goldie.png',
+    DIMEZ: 'lowerthird_dimez.png',
+    THICSILVER: 'lowerthird_thicsilver.png',
+    BRONZE: 'lowerthird_bronze.png'
+  },
+  sprites: [
+    {id:'GOLDIE',     src:'goldie_plot_8f_4x2.png',        frames:8, cols:4, rows:2, fps:18, pos169:[360,540], pos916:[360,980], scale:1.0},
+    {id:'DIMEZ',      src:'dimez_dice_10f_5x2.png',        frames:10,cols:5, rows:2, fps:18, pos169:[640,560], pos916:[360,740], scale:1.0},
+    {id:'THICSILVER', src:'thicsilver_dance_12f_4x3.png',  frames:12,cols:4, rows:3, fps:18, pos169:[960,550], pos916:[360,520], scale:1.0},
+    {id:'BRONZE',     src:'big_bronze_boombox_8f_4x2.png', frames:8, cols:4, rows:2, fps:18, pos169:[1160,630],pos916:[360,1200],scale:1.05}
+  ]
+};
+
+const BEATS = {spray:[1.0,2.2,3.4,4.6,5.8], dice:[6.0,13.0,16.0], drop:[8.0]};
+
+const cv=document.getElementById('intro'), ctx=cv.getContext('2d');
+const lt=document.getElementById('lowerthird');
+let ratio='16:9', playing=false, muted=false, lead='pink', showTitles=false;
+
+function loadImage(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+class Sheet{
+  constructor(cfg,img){Object.assign(this,cfg);this.img=img;this.w=img.naturalWidth/this.cols;this.h=img.naturalHeight/this.rows;this.f=0;this.t=0;}
+  step(dt){const dur=1000/this.fps; this.t+=dt; while(this.t>=dur){this.t-=dur; this.f=(this.f+1)%this.frames;}}
+  draw(){const c=this.f%this.cols,r=(this.f/this.cols)|0,sx=c*this.w,sy=r*this.h;const dw=this.w*this.scale,dh=this.h*this.scale;const [x,y]=(ratio==='16:9'?this.pos169:this.pos916);ctx.drawImage(this.img,sx,sy,this.w,this.h,x-dw/2,y-dh,dw,dh);}
+}
+let S=[],bg169=null,bg916=null,logoBurst=null;
+(async()=>{
+  [bg169,bg916]=await Promise.all([loadImage(ASSETS.bg169).catch(()=>null),loadImage(ASSETS.bg916).catch(()=>null)]);
+  try{logoBurst=await loadImage(ASSETS.logoBurst);}catch(e){}
+  for(const cfg of ASSETS.sprites){const img=await loadImage(cfg.src);S.push(new Sheet(cfg,img));}
+  requestAnimationFrame(tick);
+})();
+
+function neonOverlay(){ctx.save();ctx.globalCompositeOperation='screen';const grd=(lead==='pink')?ctx.createLinearGradient(0,0,cv.width,0):ctx.createLinearGradient(cv.width,0,0,0);grd.addColorStop(0,'rgba(255,47,201,0.35)');grd.addColorStop(1,'rgba(0,255,160,0.25)');ctx.fillStyle=grd;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore();}
+function drawBG(){ctx.drawImage(ratio==='16:9'?bg169:bg916,0,0,cv.width,cv.height);}
+function tick(now){if(!window._last)window._last=now;const dt=now-window._last;window._last=now;if(ratio==='16:9'){cv.width=1280;cv.height=720;}else{cv.width=720;cv.height=1280;}ctx.clearRect(0,0,cv.width,cv.height);drawBG();if(playing)S.forEach(s=>{s.step(dt);s.draw(ctx);});else S.forEach(s=>s.draw(ctx));neonOverlay();requestAnimationFrame(tick);}
+
+function byId(id){return document.getElementById(id);}
+byId('play').onclick = ()=>{ playing=true; byId('play').classList.add('on'); byId('pause').classList.remove('on'); };
+byId('pause').onclick= ()=>{ playing=false; byId('pause').classList.add('on'); byId('play').classList.remove('on'); };
+byId('swap').onclick = ()=>{ ratio = (ratio==='16:9'?'9:16':'16:9'); byId('swap').textContent = (ratio==='16:9'?'9:16':'16:9'); };
+byId('pink').onclick = ()=>{ lead='pink'; byId('pink').classList.add('on'); byId('green').classList.remove('on'); };
+byId('green').onclick= ()=>{ lead='green';byId('green').classList.add('on');byId('pink').classList.remove('on'); };
+byId('titles').onclick= ()=>{
+  showTitles=!showTitles; lt.classList.toggle('show',showTitles);
+  if(showTitles){
+    const cycle=['GOLDIE','DIMEZ','THICSILVER','BRONZE']; let i=0; clearInterval(window._ltimer);
+    const map=ASSETS.lowerThirds; lt.src = map[cycle[0]]||''; i=1;
+    window._ltimer=setInterval(()=>{ lt.src = map[cycle[i%4]]||''; i++; }, 2200);
+  }else clearInterval(window._ltimer);
+};
+byId('mute').onclick=()=>{
+  muted=!muted;byId('mute').classList.toggle('on',muted);
+  const yt=document.getElementById('yt').contentWindow;
+  if(yt) yt.postMessage(JSON.stringify({event:'command',func: muted?'mute':'unMute'}),'*');
+};
+document.body.addEventListener('click', function once(){
+  const y = document.getElementById('yt');
+  y.src="https://www.youtube.com/embed/tmG0dLXyMvk?autoplay=1&controls=0&modestbranding=1&enablejsapi=1";
+  document.body.removeEventListener('click', once);
+}, {once:true});
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{
+  "version": "1.1",
+  "fps": 18,
+  "canvas": {
+    "w": 1920,
+    "h": 1080,
+    "bg": "transparent"
+  },
+  "layers": [
+    {
+      "id": "bg_alley",
+      "type": "image",
+      "src": "dcks_bg_16x9.png",
+      "pos": {
+        "x": 960,
+        "y": 540
+      }
+    },
+    {
+      "id": "logo_neon",
+      "type": "image",
+      "src": "logo_burst_8f_8x1.png",
+      "pos": {
+        "x": 960,
+        "y": 180
+      },
+      "anim": [
+        {
+          "t": 0,
+          "dur": 8,
+          "fx": "neon_glow",
+          "intensity": [
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thicsilver_dance",
+      "type": "spritesheet",
+      "src": "thicsilver_dance_12f_4x3.png",
+      "frames": 12,
+      "grid": {
+        "cols": 4,
+        "rows": 3
+      },
+      "loop": true,
+      "fps": 18,
+      "start": 12,
+      "end": 120,
+      "pos": {
+        "x": 1450,
+        "y": 760
+      },
+      "rimlight": "neon_green"
+    },
+    {
+      "id": "dimez_dice",
+      "type": "spritesheet",
+      "src": "dimez_dice_10f_5x2.png",
+      "frames": 10,
+      "grid": {
+        "cols": 5,
+        "rows": 2
+      },
+      "loop": false,
+      "fps": 18,
+      "start": 120,
+      "end": 200,
+      "pos": {
+        "x": 960,
+        "y": 780
+      },
+      "notes": "shake->toss->land->cash fan",
+      "rimlight": "neon_pink"
+    },
+    {
+      "id": "goldie_plot",
+      "type": "spritesheet",
+      "src": "goldie_plot_8f_4x2.png",
+      "frames": 8,
+      "grid": {
+        "cols": 4,
+        "rows": 2
+      },
+      "loop": true,
+      "fps": 18,
+      "start": 200,
+      "end": 280,
+      "pos": {
+        "x": 480,
+        "y": 740
+      },
+      "notes": "phone glow + map point swipe"
+    },
+    {
+      "id": "big_bronze_boombox",
+      "type": "spritesheet",
+      "src": "big_bronze_boombox_8f_4x2.png",
+      "frames": 8,
+      "grid": {
+        "cols": 4,
+        "rows": 2
+      },
+      "loop": true,
+      "fps": 18,
+      "start": 280,
+      "end": 360,
+      "pos": {
+        "x": 350,
+        "y": 845
+      },
+      "notes": "crack knuckles -> drop box -> head-nod"
+    }
+  ],
+  "audio": [
+    {
+      "id": "bed",
+      "src": "youtube:tmG0dLXyMvk",
+      "start": 0,
+      "gain": 0.95
+    },
+    {
+      "id": "spray",
+      "src": "spray_hiss.wav",
+      "start": 1.0
+    },
+    {
+      "id": "dice1",
+      "src": "dice_clack.wav",
+      "start": 6.0
+    },
+    {
+      "id": "drop",
+      "src": "kick_drop.wav",
+      "start": 8.0
+    },
+    {
+      "id": "dice2",
+      "src": "dice_clack.wav",
+      "start": 13.0
+    },
+    {
+      "id": "dice3",
+      "src": "dice_clack.wav",
+      "start": 16.0
+    }
+  ]
+}
